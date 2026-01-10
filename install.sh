@@ -11,9 +11,9 @@ cp lid_monitor.sh ~/lid_monitor.sh
 chmod +x ~/lid_monitor.sh
 echo "✅ Script installed to ~/lid_monitor.sh"
 
-# Copy LaunchAgent
+# Create LaunchAgent with correct home path
 mkdir -p ~/Library/LaunchAgents
-cp com.user.lidmonitor.plist ~/Library/LaunchAgents/
+sed "s|__HOME__|$HOME|g" com.user.lidmonitor.plist > ~/Library/LaunchAgents/com.user.lidmonitor.plist
 echo "✅ LaunchAgent installed"
 
 # Load service

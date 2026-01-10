@@ -7,7 +7,7 @@
     <key>ProgramArguments</key>
     <array>
         <string>/bin/bash</string>
-        <string>/Users/nicco/lid_monitor.sh</string>
+        <string>__HOME__/lid_monitor.sh</string>
     </array>
     <key>RunAtLoad</key>
     <true/>
