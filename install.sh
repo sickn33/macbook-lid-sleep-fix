@@ -6,6 +6,9 @@ set -e
 
 echo "🔧 Installing MacBook Lid Sleep Fix..."
 
+# Stop any existing service so the updated script is picked up
+launchctl unload ~/Library/LaunchAgents/com.user.lidmonitor.plist 2>/dev/null || true
+
 # Copy script
 cp lid_monitor.sh ~/lid_monitor.sh
 chmod +x ~/lid_monitor.sh
@@ -18,7 +21,14 @@ echo "✅ LaunchAgent installed"
 
 # Load service
 launchctl load ~/Library/LaunchAgents/com.user.lidmonitor.plist 2>/dev/null || true
-echo "✅ Service started"
+
+if launchctl list 2>/dev/null | grep -q com.user.lidmonitor; then
+    echo "✅ Service started"
+else
+    echo "⚠️  Could not start the service automatically."
+    echo "   Run this from your Terminal:"
+    echo "     launchctl load ~/Library/LaunchAgents/com.user.lidmonitor.plist"
+fi
 
 echo ""
 echo "🎉 Installation complete!"
