@@ -27,8 +27,8 @@ This lightweight script uses the **ambient light sensor** as an alternative trig
 
 1. Script monitors ambient light levels every 0.4 seconds
 2. When light drops below threshold (lid closing = darkness)
-3. After ~1.5 seconds of sustained darkness → triggers display sleep
-4. When light returns above threshold (lid opening = brightness) → wakes the display
+3. After ~1.5 seconds of sustained darkness → triggers sleep (system sleep by default)
+4. When light returns above threshold (lid opening = brightness) → wakes the display (only when display sleep is enabled)
 5. Runs silently in background via LaunchAgent
 
 ## Installation
@@ -128,15 +128,26 @@ REQUIRED_LIGHT=4
 ### Wake Behavior
 
 ```bash
-# Enable wake-on-lid-open using ambient light (default: true)
+# Wake the display when the lid reopens (default: true)
 WAKE_ON_LIGHT=true
 
-# Use display sleep instead of system sleep (required for wake-on-open)
-# System sleep stops the script, so display sleep is needed to wake on light return
+# Use display sleep instead of system sleep (default: false)
+# Only needed for wake-on-open: system sleep stops the script, so it cannot
+# detect light return. Display sleep keeps the Mac awake while the lid is
+# closed, which drains the battery and can build up heat in a bag.
 USE_DISPLAY_SLEEP=true
 ```
 
-Set `USE_DISPLAY_SLEEP=false` to use full system sleep instead. Note: with system sleep, wake-on-open will not work because the script stops running while the Mac is asleep.
+By default the script uses full system sleep (`pmset sleepnow`). Wake-on-open is opt-in: set `USE_DISPLAY_SLEEP=true` (and keep `WAKE_ON_LIGHT=true`). With display sleep (`pmset displaysleepnow`) the Mac keeps running while the lid is closed, so only enable it when you really need the lid-open wake.
+
+### Sleep Re-arm
+
+```bash
+# Re-arm the sleep trigger after this many seconds (default: 60)
+REARM_TIMEOUT=60
+```
+
+If the display is woken by another input (keyboard, trackpad) while the lid stays closed, or if a sleep request is refused, the script re-arms itself after `REARM_TIMEOUT` seconds and will sleep again on the next dark reading.
 
 ## Compatibility
 
@@ -180,7 +191,7 @@ If this returns nothing, your ambient light sensor may also be broken.
 
 If your Mac doesn't wake when you open the lid after the display has gone to sleep:
 
-1. **Make sure `USE_DISPLAY_SLEEP=true`** in `~/lid_monitor.sh`. Full system sleep (`pmset sleepnow`) stops the script, so it cannot detect light return to wake the display. Display sleep (`pmset displaysleepnow`) keeps the script running so it can wake on light return.
+1. **Opt in to display sleep: set `USE_DISPLAY_SLEEP=true`** in `~/lid_monitor.sh`. Full system sleep (`pmset sleepnow`) stops the script, so it cannot detect light return to wake the display. Display sleep (`pmset displaysleepnow`) keeps the script running so it can wake on light return. Be aware that with display sleep the Mac stays awake while the lid is closed (battery drain and heat risk), so only enable it if you need wake-on-open.
 
 2. **Make sure `WAKE_ON_LIGHT=true`** in `~/lid_monitor.sh`.
 
